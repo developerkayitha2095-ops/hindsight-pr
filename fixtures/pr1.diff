@@ -1,0 +1,42 @@
+diff --git a/src/routes.ts b/src/routes.ts
+index 421c9ce..c9638f3 100644
+--- a/src/routes.ts
++++ b/src/routes.ts
+@@ -1,6 +1,8 @@
+ import { Router } from 'express';
+ import { handlePaymentWebhook } from './webhooks/payments';
++import { handleRefundWebhook } from './webhooks/refunds';
+ 
+ export const router = Router();
+ 
+ router.post('/webhooks/payments', handlePaymentWebhook);
++router.post('/webhooks/refunds', handleRefundWebhook);
+diff --git a/src/webhooks/refunds.ts b/src/webhooks/refunds.ts
+new file mode 100644
+index 0000000..5a4b920
+--- /dev/null
++++ b/src/webhooks/refunds.ts
+@@ -0,0 +1,23 @@
++import { db } from '../db';
++import { ledger } from '../ledger';
++
++export async function handleRefundWebhook(req: any, res: any) {
++  const e = req.body;
++  console.log('refund webhook received');
++
++  const d = await db.query('SELECT status FROM payments WHERE id = $1', [e.paymentId]);
++  if (d.rows[0].status !== 'settled') {
++    return res.status(409).send('payment not settled');
++  }
++
++  await ledger.debit(e.customerId, e.amountCents);
++  await db.query('UPDATE payments SET status = $1, refunded_at = now() WHERE id = $2', [
++    'refunded',
++    e.paymentId,
++  ]);
++
++  if (e.amountCents > 500000) {
++    await db.query('INSERT INTO review_queue (payment_id) VALUES ($1)', [e.paymentId]);
++  }
++  res.status(200).send('ok');
++}

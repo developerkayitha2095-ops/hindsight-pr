@@ -1,0 +1,43 @@
+{
+  "name": "hindsight-pr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "selftest": "node --env-file=.env scripts/selftest.ts",
+    "selftest:mock": "node scripts/selftest.ts --mock",
+    "review": "node --env-file=.env scripts/review.ts",
+    "test": "node --test \"tests/*.test.ts\"",
+    "seed": "node --env-file=.env scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "band": "node --env-file=.env scripts/band-agent.ts"
+  },
+  "dependencies": {
+    "@band-ai/sdk": "1.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@vectorize-io/hindsight-client": "^1.3.2",
+    "lucide-react": "^1.93.0",
+    "next": "^15.5.31",
+    "openai": "^6.0.0",
+    "parse-diff": "^0.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
+  }
+}

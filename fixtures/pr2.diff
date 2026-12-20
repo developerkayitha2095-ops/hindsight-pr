@@ -1,0 +1,40 @@
+diff --git a/src/routes.ts b/src/routes.ts
+index c9638f3..51927f9 100644
+--- a/src/routes.ts
++++ b/src/routes.ts
+@@ -1,8 +1,10 @@
+ import { Router } from 'express';
+ import { handlePaymentWebhook } from './webhooks/payments';
+ import { handleRefundWebhook } from './webhooks/refunds';
++import { handleDisputeWebhook } from './webhooks/disputes';
+ 
+ export const router = Router();
+ 
+ router.post('/webhooks/payments', handlePaymentWebhook);
+ router.post('/webhooks/refunds', handleRefundWebhook);
++router.post('/webhooks/disputes', handleDisputeWebhook);
+diff --git a/src/webhooks/disputes.ts b/src/webhooks/disputes.ts
+new file mode 100644
+index 0000000..9ac93ab
+--- /dev/null
++++ b/src/webhooks/disputes.ts
+@@ -0,0 +1,19 @@
++import { db } from '../db';
++import { ledger } from '../ledger';
++import { notify } from '../notify';
++
++export async function handleDisputeWebhook(req: any, res: any) {
++  const e = req.body;
++  console.log('dispute webhook received');
++
++  const d = await db.query('SELECT customer_id FROM payments WHERE id = $1', [e.paymentId]);
++  const customerId = d.rows[0].customer_id;
++
++  await ledger.hold(customerId, e.amountCents);
++  await notify.send(customerId, 'dispute-opened');
++
++  if (e.amountCents > 250000) {
++    await db.query('INSERT INTO review_queue (payment_id) VALUES ($1)', [e.paymentId]);
++  }
++  res.status(200).send('ok');
++}
