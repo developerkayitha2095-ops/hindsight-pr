@@ -1,4 +1,5 @@
 import { appendFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** What the UI shows as the timeline and counters. Hindsight holds the memory; this holds the history of using it. */
@@ -7,8 +8,9 @@ export type AppEvent =
   | { type: 'seed'; at: string; commits: number }
   | { type: 'feedback'; at: string; decision: 'accept' | 'reject' | 'enforce'; title: string; category: string; reason: string | null };
 
-// HINDSIGHT_DATA_DIR lets the tests write somewhere else.
-const dir = () => process.env.HINDSIGHT_DATA_DIR ?? join(process.cwd(), '.data');
+// HINDSIGHT_DATA_DIR lets the tests write somewhere else. Vercel's project folder is read-only, only the temp folder is writable.
+// shortcut: temp files belong to one server instance and vanish when it stops, so the timeline can be partial there; use a database to keep it.
+const dir = () => process.env.HINDSIGHT_DATA_DIR ?? (process.env.VERCEL ? join(tmpdir(), 'hindsight-pr-data') : join(process.cwd(), '.data'));
 const file = (bankId: string) => join(dir(), `${bankId}.jsonl`);
 
 export async function logEvent(bankId: string, e: AppEvent): Promise<void> {

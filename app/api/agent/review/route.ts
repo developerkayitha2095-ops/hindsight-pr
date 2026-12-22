@@ -5,6 +5,7 @@ import { reviewAndLog } from '../../../../lib/server.ts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60; // seconds; a platform default of 10 would cut a review off
 
 // For other agents (a coding agent, a CI job): send a diff, get a verdict, fix instructions and the memory trace.
 export const POST = async (req: Request) => {

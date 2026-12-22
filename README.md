@@ -30,7 +30,7 @@ Three ways in: the web app, a **Band** room (`npm run band`), or a script or age
 npm install
 npm run dev                                     # the app: http://localhost:3000
 npm run seed                                    # (optional) put the 12 demo bug fixes into repo-ledgerly-api
-npm test                                        # 35 tests, offline, no keys needed
+npm test                                        # 40 tests, offline, no keys needed
 npm run selftest                                # real Hindsight: retain, recall, directive, mental model
 npm run review -- fixtures/sample.diff          # review WITH memory (real Hindsight + Groq)
 npm run review -- fixtures/sample.diff --off    # the same review WITHOUT memory
@@ -91,9 +91,9 @@ it replies with a verdict (BLOCK / WARN / PASS), the comments, a fix list and wh
 
 - Hindsight decides what to return from `recall`. Wording of recalled memories decides if one counts as a rejection or a bug, so a new kind of feedback may need a rule in `classify` (`lib/review.ts`).
 - Groq's free tier (about 100 requests a day) limits how often you can demo. One review is one request, Compare is two.
-- The agent endpoint compares a single shared key (`AGENT_API_KEY`). Fine on localhost, not for the internet.
+- Online, the site is protected by one shared password (`APP_PASSWORD`) and the agent endpoint by one shared key (`AGENT_API_KEY`). Fine for a demo, use real accounts before real users. On a free host the review timeline resets when the service sleeps; the memory itself lives in Hindsight and stays.
 - The Band agent has unit tests but no automated test against live Band.
 
 ## More
 
-`docs/USER-GUIDE.md` the step-by-step guide with screenshots. `DEMO.md` the 60-second demo. `docs/BAND.md` Band setup. `docs/AGENT-SNIPPET.md` gate for coding agents. `docs/CONTENT.md` article, social post, video script.
+`docs/USER-GUIDE.md` the step-by-step guide with screenshots. `docs/DEPLOY.md` put it online. `DEMO.md` the 60-second demo. `docs/BAND.md` Band setup. `docs/AGENT-SNIPPET.md` gate for coding agents. `docs/CONTENT.md` article, social post, video script.
